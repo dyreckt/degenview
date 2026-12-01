@@ -500,6 +500,7 @@ mod tests {
             (DataSource::Okx, Some(0)),
             (DataSource::Kraken, None),
             (DataSource::Bybit, None),
+            (DataSource::Hyperliquid, None),
             (DataSource::Gate, None),
             (DataSource::Mexc, None),
             (DataSource::Bitvavo, None),

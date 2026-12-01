@@ -101,6 +101,24 @@ fn kraken_folds_its_thursday_weeks_and_everything_above_a_day_from_days() {
 }
 
 #[test]
+fn hyperliquid_folds_its_thursday_weeks_and_thirty_day_months_from_days() {
+    let base = |text: &str| {
+        DataSource::Hyperliquid
+            .plan(tf(text))
+            .map(|plan| plan.base().label())
+    };
+    for text in ["3D", "1W", "2W", "1M", "3M", "1Y"] {
+        assert_eq!(base(text).as_deref(), Some("1D"), "{text}");
+    }
+    assert_eq!(base("8h").as_deref(), Some("8h"));
+    assert_eq!(base("12h").as_deref(), Some("12h"));
+    assert_eq!(base("6h").as_deref(), Some("2h"));
+    for text in TABLE {
+        assert!(DataSource::Hyperliquid.serves(tf(text)), "{text}");
+    }
+}
+
+#[test]
 fn mexc_has_its_ten_bars_and_folds_the_rest() {
     let base = |text: &str| {
         DataSource::Mexc

@@ -26,8 +26,6 @@ pub(crate) fn interval(timeframe: Timeframe) -> Option<&'static str> {
     }
     Some(match timeframe {
         Timeframe::DAY_1 => "1d",
-        Timeframe::WEEK_1 => "1w",
-        Timeframe::MONTH_1 => "1M",
         _ if timeframe.unit() == degenview_market_core::TimeUnit::Minute => {
             match timeframe.count() {
                 1 => "1m",
@@ -188,9 +186,21 @@ mod tests {
         assert_eq!(interval(Timeframe::MINUTE_1), Some("1m"));
         assert_eq!(interval(Timeframe::HOUR_8), Some("8h"));
         assert_eq!(interval(Timeframe::DAY_1), Some("1d"));
-        assert_eq!(interval(Timeframe::WEEK_1), Some("1w"));
-        assert_eq!(interval(Timeframe::MONTH_1), Some("1M"));
+        assert_eq!(interval(Timeframe::WEEK_1), None);
+        assert_eq!(interval(Timeframe::MONTH_1), None);
         assert_eq!(interval(Timeframe::parse("3D").unwrap()), None);
+        assert_eq!(
+            plan(DataSource::Hyperliquid, Timeframe::WEEK_1)
+                .unwrap()
+                .base(),
+            Timeframe::DAY_1
+        );
+        assert_eq!(
+            plan(DataSource::Hyperliquid, Timeframe::MONTH_1)
+                .unwrap()
+                .base(),
+            Timeframe::DAY_1
+        );
         let folded = plan(DataSource::Hyperliquid, Timeframe::parse("22m").unwrap()).unwrap();
         assert_eq!(folded.base(), Timeframe::MINUTE_1);
         assert_eq!(folded.base_count(500), 501 * 22);

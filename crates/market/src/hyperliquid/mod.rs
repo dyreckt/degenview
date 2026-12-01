@@ -1,7 +1,8 @@
 //! Hyperliquid perpetuals. Public market-data endpoints, no key and no trading capability.
 //!
-//! `klines` reads and pages candles, `catalog` lists the main perpetual DEX, `quotes` supplies
-//! watchlist prices, and `candle_stream` / `quote_stream` describe its public websocket feeds.
+//! `klines` reads and pages candles, `catalog` lists the main and HIP-3 perpetual DEXes, `quotes`
+//! supplies watchlist prices, and `candle_stream` / `quote_stream` describe its public websocket
+//! feeds.
 
 mod candle_stream;
 mod catalog;
@@ -31,7 +32,8 @@ pub(crate) const SOCKET_HOST: &str = "api.hyperliquid.xyz";
 pub struct Hyperliquid {
     http: Arc<dyn Http>,
     clock: Arc<dyn Clock>,
-    /// Every non-delisted market on Hyperliquid's main perpetual DEX, refreshed at most once a day.
+    /// Every non-delisted market on Hyperliquid's main and HIP-3 perpetual DEXes, refreshed at most
+    /// once a day.
     catalog: Catalog<Perpetual>,
 }
 

@@ -138,10 +138,11 @@ const BYBIT: [Timeframe; 13] = [
     Timeframe::MONTH_1,
 ];
 
-/// Hyperliquid's candle intervals. Its native `3d` is left out so multi-day bars stay on the
-/// same UTC grid as every other source; 3D folds from days. Weeks start Monday and months are
-/// calendar months. Only the latest 5,000 candles of each interval are available.
-const HYPERLIQUID: [Timeframe; 13] = [
+/// Hyperliquid's candle intervals. Its native `3d`, `1w` (Thursday-anchored) and `1M` (30-day
+/// rolling) are left out so multi-day, weekly and monthly bars stay on the same UTC calendar grid
+/// as every other source; they fold from days. Only the latest 5,000 candles of each interval are
+/// available.
+const HYPERLIQUID: [Timeframe; 11] = [
     minutes(1),
     minutes(3),
     minutes(5),
@@ -153,8 +154,6 @@ const HYPERLIQUID: [Timeframe; 13] = [
     hours(8),
     hours(12),
     Timeframe::DAY_1,
-    Timeframe::WEEK_1,
-    Timeframe::MONTH_1,
 ];
 
 /// Bitvavo's candle intervals: 1, 5, 15 and 30 minutes, 1, 2, 4, 6, 8 and 12 hours, `1d`, `1W`
