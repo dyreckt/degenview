@@ -210,6 +210,7 @@ impl Chart {
             | DataSource::Okx
             | DataSource::Kraken
             | DataSource::Bybit
+            | DataSource::Hyperliquid
             | DataSource::Gate
             | DataSource::Mexc
             | DataSource::CoinGecko

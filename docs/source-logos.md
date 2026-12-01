@@ -3,7 +3,8 @@
 The marks in `assets/source_logos/` identify the provider a market's data comes from, in the symbol
 picker, on chart cards and in watchlists. Each belongs to its owner and stands for that owner only:
 Binance, Coinbase, OKX, Kraken, Bybit, Gate.io, MEXC, CoinGecko, CoinMarketCap, DEXScreener, Alpaca, Polymarket and Kalshi. They are
-not licensed under the application's GPL-3.0-only terms.
+not licensed under the application's GPL-3.0-only terms. Hyperliquid currently uses an original
+`H` monogram rather than the owner's mark.
 
 A new provider adds its mark here (one file named after the provider, `.svg` where the owner publishes one),
 an arm in `ui::kit::source_logo::source`, and a line in this list. The OKX, Kraken, Bybit, Gate.io and

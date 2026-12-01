@@ -20,6 +20,52 @@ fn search(venue: &dyn SymbolSearch, query: &str) -> Result<Vec<SearchResult>, Pr
     Ok(settle(venue.search_tickers(query)?))
 }
 
+/// HYPE through Hyperliquid itself: catalog search, recent history on the timeframes John charts,
+/// a public mark-price quote and the native live-candle subscription.
+#[test]
+#[ignore = "needs the network"]
+fn live_hyperliquid_serves_hype_candles_search_quotes_and_a_socket() {
+    use degenview_market::venue::quotes::{QuoteRequest, QuoteSource};
+    use degenview_market::venue::streams::CandleStream;
+    use degenview_market_core::Listing;
+    use degenview_market_core::exchange::Market;
+
+    let hyperliquid = &venues().hyperliquid;
+    let hype = symbol(DataSource::Hyperliquid, "hype");
+    let hits = search(hyperliquid, "hype").expect("search");
+    assert!(hits.iter().any(|hit| hit.symbol == "HYPE"));
+    for timeframe in [
+        Timeframe::MINUTE_1,
+        Timeframe::HOUR_4,
+        Timeframe::DAY_1,
+        Timeframe::WEEK_1,
+    ] {
+        let candles = hyperliquid
+            .fetch_candles(&CandleRequest::latest(&hype, timeframe, 25))
+            .expect("candles");
+        assert!(candles.len() >= 2, "{timeframe}");
+        assert!(
+            candles
+                .windows(2)
+                .all(|pair| pair[0].open_time < pair[1].open_time)
+        );
+        assert!(candles.iter().all(|candle| candle.high >= candle.low));
+    }
+    let quotes = hyperliquid
+        .fetch_quotes(
+            Market::Perpetual,
+            &[QuoteRequest::plain(DataSource::Hyperliquid, "HYPE")],
+        )
+        .expect("quotes");
+    let quote = quotes.outcome.quotes.get("HYPE").expect("HYPE quote");
+    assert!(quote.price > 0.0 && quote.price.is_finite());
+    assert!(quote.previous_day_price.is_some_and(|price| price > 0.0));
+    let sockets = hyperliquid
+        .open(Listing::HYPERLIQUID_PERPETUAL, &[hype], Timeframe::HOUR_4)
+        .expect("4h socket");
+    assert_eq!(sockets.sessions.len(), 1);
+}
+
 #[test]
 #[ignore = "needs the network"]
 fn live_okx_serves_candles_pairs_and_a_chart_of_every_native() {

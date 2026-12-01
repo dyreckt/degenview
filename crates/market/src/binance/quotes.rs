@@ -316,6 +316,7 @@ mod tests {
         assert_eq!(
             rig.http.sent(),
             [Sent {
+                body: None,
                 url: "https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22%5D&type=MINI"
                     .to_owned(),
                 headers: Vec::new(),

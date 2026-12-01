@@ -1,4 +1,4 @@
-//! Shared transport for idempotent market-data GETs. Provider parsing and rate limits
+//! Shared transport for idempotent market-data requests. Provider parsing and rate limits
 //! remain at their call sites; this only bounds network work and classifies failures.
 
 use super::agent::FollowingAgent;
@@ -19,13 +19,15 @@ static AGENT: LazyLock<FollowingAgent> = LazyLock::new(|| {
     })
 });
 
-/// Something that sends a GET: the shared agent, which follows redirects hop by hop under the
-/// proxy setting (`FollowingAgent::get_following`), or a plain agent.
+/// Something that sends a read-only request: the shared agent, which follows GET redirects hop by
+/// hop under the proxy setting (`FollowingAgent::get_following`), or a plain agent. JSON POSTs do
+/// not follow redirects, so a body is never replayed to a different host.
 trait Get {
     fn get_url(
         &self,
         url: &str,
         headers: &[(&str, &str)],
+        body: Option<&str>,
     ) -> Result<Response<ureq::Body>, ureq::Error>;
 }
 
@@ -34,8 +36,18 @@ impl Get for FollowingAgent {
         &self,
         url: &str,
         headers: &[(&str, &str)],
+        body: Option<&str>,
     ) -> Result<Response<ureq::Body>, ureq::Error> {
-        self.get_following(url, headers)
+        match body {
+            None => self.get_following(url, headers),
+            Some(body) => {
+                let mut request = self.get_for(url).post(url);
+                for &(name, value) in headers {
+                    request = request.header(name, value);
+                }
+                request.send(body)
+            }
+        }
     }
 }
 
@@ -44,12 +56,24 @@ impl Get for ureq::Agent {
         &self,
         url: &str,
         headers: &[(&str, &str)],
+        body: Option<&str>,
     ) -> Result<Response<ureq::Body>, ureq::Error> {
-        let mut request = self.get(url);
-        for &(name, value) in headers {
-            request = request.header(name, value);
+        match body {
+            Some(body) => {
+                let mut request = self.post(url);
+                for &(name, value) in headers {
+                    request = request.header(name, value);
+                }
+                request.send(body)
+            }
+            None => {
+                let mut request = self.get(url);
+                for &(name, value) in headers {
+                    request = request.header(name, value);
+                }
+                request.call()
+            }
         }
-        request.call()
     }
 }
 
@@ -115,6 +139,31 @@ pub fn get_text_with_limit(
     )
 }
 
+/// A read-only JSON POST, under the same timeout, proxy, body bound and retry rules as a GET.
+pub fn post_json_with_limit(
+    url: &str,
+    body: &str,
+    headers: &[(&str, &str)],
+    retry: Retry,
+    max_body_bytes: u64,
+) -> Result<String, Error> {
+    let body = Some(body);
+    fetch(
+        &*AGENT,
+        url,
+        headers,
+        body,
+        retry,
+        std::thread::sleep,
+        |response| {
+            response
+                .with_config()
+                .limit(max_body_bytes)
+                .read_to_string()
+        },
+    )
+}
+
 fn retry_delay(retry_after: Option<&str>, attempt: usize, random: u32) -> Duration {
     if let Some(seconds) = retry_after.and_then(|value| value.trim().parse::<u64>().ok()) {
         return Duration::from_secs(seconds.min(5));
@@ -138,7 +187,7 @@ fn get_with(
     max_body_bytes: u64,
     sleep: impl Fn(Duration),
 ) -> Result<String, Error> {
-    fetch(agent, url, headers, retry, sleep, |body| {
+    fetch(agent, url, headers, None, retry, sleep, |body| {
         body.with_config().limit(max_body_bytes).read_to_string()
     })
 }
@@ -149,25 +198,27 @@ pub fn get_bytes(url: &str, max_body_bytes: u64) -> Result<Vec<u8>, Error> {
         &*AGENT,
         url,
         &[],
+        None,
         Retry::Transient,
         std::thread::sleep,
         |body| body.with_config().limit(max_body_bytes).read_to_vec(),
     )
 }
 
-/// The request loop shared by every GET: retry classification and `Retry-After` live here, the
-/// caller only says how to read a successful body.
+/// The request loop shared by every GET and read-only POST: retry classification and `Retry-After`
+/// live here, the caller only says how to read a successful body.
 fn fetch<T>(
     agent: &impl Get,
     url: &str,
     headers: &[(&str, &str)],
+    body: Option<&str>,
     retry: Retry,
     sleep: impl Fn(Duration),
     read: impl Fn(&mut ureq::Body) -> Result<T, ureq::Error>,
 ) -> Result<T, Error> {
     let attempts = if retry == Retry::Transient { 2 } else { 1 };
     for attempt in 0..attempts {
-        let (result, retry_after) = match agent.get_url(url, headers) {
+        let (result, retry_after) = match agent.get_url(url, headers, body) {
             Ok(mut response) => {
                 let status = response.status().as_u16();
                 if status >= 400 {
@@ -298,6 +349,7 @@ mod tests {
                 &agent,
                 &url,
                 &[],
+                None,
                 Retry::Never,
                 |_| {},
                 read(MAX_BODY_BYTES)
@@ -308,7 +360,7 @@ mod tests {
         thread.join().unwrap();
         let (url, _, thread) = serve(&[(200, "")]);
         assert!(matches!(
-            fetch(&agent, &url, &[], Retry::Never, |_| {}, read(1)),
+            fetch(&agent, &url, &[], None, Retry::Never, |_| {}, read(1)),
             Err(Error::BodyTooLarge(1))
         ));
         thread.join().unwrap();

@@ -196,6 +196,7 @@ mod tests {
         assert_eq!(
             rig.http.sent(),
             [Sent {
+                body: None,
                 url: "https://api.dexscreener.com/latest/dex/pairs/solana/0xabc,0xdef".to_owned(),
                 headers: Vec::new(),
                 retry: Retry::Never,

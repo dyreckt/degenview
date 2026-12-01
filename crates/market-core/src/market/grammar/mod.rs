@@ -17,6 +17,7 @@ mod coingecko;
 mod dashed;
 mod dexscreener;
 mod gate;
+mod hyperliquid;
 mod joined;
 pub mod kalshi;
 mod kraken;
@@ -111,6 +112,7 @@ pub fn of(source: DataSource) -> &'static dyn SymbolGrammar {
         DataSource::Coinbase => &coinbase::Grammar,
         DataSource::DexScreener => &dexscreener::Grammar,
         DataSource::Gate => &gate::Grammar,
+        DataSource::Hyperliquid => &hyperliquid::Grammar,
         DataSource::Kalshi => &kalshi::Grammar,
         DataSource::Kraken => &kraken::Grammar,
         DataSource::Mexc => &mexc::Grammar,

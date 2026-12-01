@@ -1,5 +1,5 @@
 //! A source and which of its markets: what decides the candle lengths, the stream and the request
-//! a market is served by. Only Binance lists perpetuals; every other source is spot.
+//! a market is served by. Binance lists spot and perpetuals; Hyperliquid lists perpetuals only.
 
 use crate::exchange::Market;
 use crate::market::bucket::FoldPlan;
@@ -13,20 +13,25 @@ pub struct Listing {
 }
 
 impl From<DataSource> for Listing {
-    /// The source's spot markets.
+    /// The source's only market kind: spot except for Hyperliquid, which lists perpetuals only.
     fn from(source: DataSource) -> Self {
-        Self::new(source, Market::Spot)
+        if source == DataSource::Hyperliquid {
+            Self::HYPERLIQUID_PERPETUAL
+        } else {
+            Self::new(source, Market::Spot)
+        }
     }
 }
 
 impl Listing {
     pub const BINANCE_PERPETUAL: Self = Self::new(DataSource::Binance, Market::Perpetual);
+    pub const HYPERLIQUID_PERPETUAL: Self = Self::new(DataSource::Hyperliquid, Market::Perpetual);
 
     pub const fn new(source: DataSource, market: Market) -> Self {
         Self { source, market }
     }
 
-    /// The source's spot markets, as a constant.
+    /// The source's spot markets, as a constant. Hyperliquid has none; use `HYPERLIQUID_PERPETUAL`.
     pub const fn spot(source: DataSource) -> Self {
         Self::new(source, Market::Spot)
     }
@@ -59,6 +64,18 @@ mod tests {
     use crate::InstrumentId;
 
     #[test]
+    fn a_source_without_spot_defaults_to_its_perpetual_listing() {
+        assert_eq!(
+            Listing::from(DataSource::Binance),
+            Listing::spot(DataSource::Binance)
+        );
+        assert_eq!(
+            Listing::from(DataSource::Hyperliquid),
+            Listing::HYPERLIQUID_PERPETUAL
+        );
+    }
+
+    #[test]
     fn a_binance_perpetual_has_no_second_candles_and_spot_does() {
         let spot = InstrumentId::new(DataSource::Binance, "BTCUSDT").listing();
         let perp = InstrumentId::new(DataSource::Binance, "BTCUSDT.P").listing();
@@ -71,11 +88,11 @@ mod tests {
     }
 
     #[test]
-    fn only_binance_reads_the_perpetual_suffix() {
+    fn binance_and_hyperliquid_read_perpetual_markets() {
         for source in DataSource::ALL {
             let listing = InstrumentId::new(source, "BTCUSDT.P").listing();
             let expected = match source {
-                DataSource::Binance => Market::Perpetual,
+                DataSource::Binance | DataSource::Hyperliquid => Market::Perpetual,
                 _ => Market::Spot,
             };
             assert_eq!(listing.market, expected, "{source:?}");

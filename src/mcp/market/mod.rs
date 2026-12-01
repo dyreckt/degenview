@@ -86,6 +86,7 @@ pub fn source_id(source: DataSource) -> &'static str {
         DataSource::Okx => "okx",
         DataSource::Kraken => "kraken",
         DataSource::Bybit => "bybit",
+        DataSource::Hyperliquid => "hyperliquid",
         DataSource::Gate => "gateio",
         DataSource::Mexc => "mexc",
         DataSource::CoinGecko => "coingecko",

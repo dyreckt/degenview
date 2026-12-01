@@ -19,6 +19,7 @@ mod dexscreener;
 pub mod error;
 mod gateio;
 mod geckoterminal;
+mod hyperliquid;
 mod kalshi;
 mod kline_endpoint;
 mod kraken;

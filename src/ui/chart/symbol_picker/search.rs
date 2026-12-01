@@ -191,6 +191,7 @@ pub fn venue_group(source: DataSource) -> &'static str {
         | DataSource::Okx
         | DataSource::Kraken
         | DataSource::Bybit
+        | DataSource::Hyperliquid
         | DataSource::Gate
         | DataSource::Mexc => tr!("Crypto exchanges"),
         DataSource::DexScreener | DataSource::CoinGecko => tr!("DEX & aggregators"),
@@ -211,6 +212,7 @@ pub fn trading_kind(result: &SearchResult) -> &'static str {
         | DataSource::Okx
         | DataSource::Kraken
         | DataSource::Bybit
+        | DataSource::Hyperliquid
         | DataSource::Gate
         | DataSource::Mexc => tr!("Spot"),
         DataSource::DexScreener => tr!("DEX"),

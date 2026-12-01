@@ -29,6 +29,7 @@ fn supports_ticker_icon_lookup(source: DataSource) -> bool {
             | DataSource::Okx
             | DataSource::Kraken
             | DataSource::Bybit
+            | DataSource::Hyperliquid
             | DataSource::Gate
             | DataSource::Mexc
             | DataSource::CoinGecko

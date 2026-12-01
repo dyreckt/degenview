@@ -155,6 +155,7 @@ mod tests {
         assert_eq!(
             rig.http.sent(),
             [Sent {
+                body: None,
                 url: "https://api.bybit.com/v5/market/tickers?category=spot".to_owned(),
                 headers: Vec::new(),
                 retry: Retry::Never,

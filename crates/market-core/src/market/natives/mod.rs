@@ -138,6 +138,25 @@ const BYBIT: [Timeframe; 13] = [
     Timeframe::MONTH_1,
 ];
 
+/// Hyperliquid's candle intervals. Its native `3d` is left out so multi-day bars stay on the
+/// same UTC grid as every other source; 3D folds from days. Weeks start Monday and months are
+/// calendar months. Only the latest 5,000 candles of each interval are available.
+const HYPERLIQUID: [Timeframe; 13] = [
+    minutes(1),
+    minutes(3),
+    minutes(5),
+    minutes(15),
+    minutes(30),
+    hours(1),
+    hours(2),
+    hours(4),
+    hours(8),
+    hours(12),
+    Timeframe::DAY_1,
+    Timeframe::WEEK_1,
+    Timeframe::MONTH_1,
+];
+
 /// Kraken's OHLC intervals in minutes: 1, 5, 15, 30, 60, 240 and 1440. Left out: its week
 /// (`10080`) starts on a Thursday and its `21600` is a 15-day length counted from 1970-01-01, so
 /// weeks, months and years fold from days.
@@ -235,6 +254,7 @@ impl DataSource {
             Self::Okx => &OKX,
             Self::Kraken => &KRAKEN,
             Self::Bybit => &BYBIT,
+            Self::Hyperliquid => &HYPERLIQUID,
             Self::Gate => &GATE,
             Self::Mexc => &MEXC,
             Self::Alpaca => &ALPACA,
@@ -283,6 +303,7 @@ impl DataSource {
             | Self::Okx
             | Self::Kraken
             | Self::Bybit
+            | Self::Hyperliquid
             | Self::Gate
             | Self::Mexc
             | Self::Alpaca

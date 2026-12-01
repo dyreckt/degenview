@@ -209,6 +209,7 @@ mod tests {
         assert_eq!(
             rig.http.sent(),
             [Sent {
+                body: None,
                 url: "https://data.alpaca.markets/v2/stocks/snapshots?symbols=AAPL,TSLA&feed=iex"
                     .to_owned(),
                 headers: vec![

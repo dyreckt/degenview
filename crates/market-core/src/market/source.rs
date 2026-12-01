@@ -12,6 +12,7 @@ pub enum DataSource {
     Okx,
     Kraken,
     Bybit,
+    Hyperliquid,
     Gate,
     Mexc,
     CoinGecko,
@@ -31,6 +32,7 @@ impl DataSource {
             Self::Okx => "OKX",
             Self::Kraken => "Kraken",
             Self::Bybit => "Bybit",
+            Self::Hyperliquid => "Hyperliquid",
             Self::Gate => "Gate.io",
             Self::Mexc => "MEXC",
             Self::CoinGecko => "CoinGecko",
@@ -51,6 +53,7 @@ impl DataSource {
             Self::Okx => "OKX",
             Self::Kraken => "KRAKEN",
             Self::Bybit => "BYBIT",
+            Self::Hyperliquid => "HYPERLIQUID",
             Self::Gate => "GATEIO",
             Self::Mexc => "MEXC",
             Self::CoinGecko => "COINGECKO",
@@ -64,12 +67,13 @@ impl DataSource {
     }
 
     /// Every source, in the order the pickers list them.
-    pub const ALL: [DataSource; 14] = [
+    pub const ALL: [DataSource; 15] = [
         DataSource::Binance,
         DataSource::Coinbase,
         DataSource::Okx,
         DataSource::Kraken,
         DataSource::Bybit,
+        DataSource::Hyperliquid,
         DataSource::Gate,
         DataSource::Mexc,
         DataSource::CoinGecko,
@@ -103,9 +107,13 @@ impl DataSource {
             Self::CoinGecko => None,
             Self::Coinbase => Some(240 * SECOND),
             Self::DexScreener => Some(180 * SECOND),
-            Self::Binance | Self::Okx | Self::Kraken | Self::Bybit | Self::Gate | Self::Mexc => {
-                Some(30 * SECOND)
-            }
+            Self::Binance
+            | Self::Okx
+            | Self::Kraken
+            | Self::Bybit
+            | Self::Hyperliquid
+            | Self::Gate
+            | Self::Mexc => Some(30 * SECOND),
             Self::Alpaca | Self::Oanda | Self::Polymarket | Self::Kalshi | Self::CoinMarketCap => {
                 Some(60 * SECOND)
             }
@@ -127,6 +135,7 @@ impl DataSource {
                 | Self::Okx
                 | Self::Kraken
                 | Self::Bybit
+                | Self::Hyperliquid
                 | Self::Gate
                 | Self::Mexc
                 | Self::DexScreener

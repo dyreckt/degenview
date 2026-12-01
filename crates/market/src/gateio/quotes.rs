@@ -156,6 +156,7 @@ mod tests {
         assert_eq!(
             rig.http.sent(),
             [Sent {
+                body: None,
                 url: "https://api.gateio.ws/api/v4/spot/tickers".to_owned(),
                 headers: Vec::new(),
                 retry: Retry::Never,

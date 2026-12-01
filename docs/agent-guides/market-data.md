@@ -18,8 +18,9 @@
      (`http::Error`, `http::Retry`, `cache::Cached`). The crates exclude app and infrastructure
      dependencies, and `layout_tests.rs` bans `std::fs`, `std::net`, `std::process` and
      `SystemTime`. See [The market crates](../architecture.md#the-market-crates).
-   - Use `Request::get(url)` with any needed `headers`, `retry`, `max_body_bytes`, `paced` and
-     `statuses` settings, then `http.fetch(venue, &request)`. A single pace constant feeds
+   - Use `Request::get(url)` or `Request::post_json(url, body)` with any needed `headers`, `retry`, `max_body_bytes`, `paced` and
+     `statuses` settings, then `http.fetch(venue, &request)`. JSON POSTs are for idempotent public
+     reads; they share the GET body bound and retry policy. A single pace constant feeds
      `INFO.pace` (worker lane) and each paced request (limiter). Requests without it are unpaced.
    - For sockets, supply `venue::socket::Session` (URL, subscriptions and `Keepalive`) and parse
      `Frame`s. App feeds open sockets via `service::net::ws::run` (proxy and reconnect). Each venue
@@ -107,6 +108,8 @@ watchlists.
   belongs in `BINANCE_QUOTES` (a missing one asks for a market that does not exist, and a halted
   market's history is still served), and an asset whose name ends like a quote (`PENGU`) in
   `ASSETS_READING_AS_PAIRS`; MEXC has `MEXC_QUOTES`.
+- Hyperliquid perpetuals are the asset id itself (`HYPE`), quoted in USDC, with no pair suffix.
+  HIP-3 deployer prefixes stay lower-case (`xyz:XYZ100`). Every id is a perpetual.
 - Name a market as its exchange does (`BTCUSDT`, `BTC-USD`); `DataSource::display_symbol` only
   upper-cases. Never rebuild `BTC/USDT` labels. Asset: `DataSource::base_asset` /
   `SearchResult::base_asset`; pair: `SearchResult::base`/`quote_asset()`.

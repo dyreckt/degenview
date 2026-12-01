@@ -490,6 +490,7 @@ mod tests {
         assert_eq!(
             rig.http.sent()[0],
             Sent {
+                body: None,
                 url: "https://api-fxpractice.oanda.com/v3/accounts/101-001/pricing?instruments=EUR_USD"
                     .to_owned(),
                 headers: vec![("Authorization".to_owned(), "Bearer tok".to_owned())],

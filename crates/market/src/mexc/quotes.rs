@@ -159,6 +159,7 @@ mod tests {
         assert_eq!(
             rig.http.sent(),
             [Sent {
+                body: None,
                 url: "https://api.mexc.com/api/v3/ticker/24hr".to_owned(),
                 headers: Vec::new(),
                 retry: Retry::Never,

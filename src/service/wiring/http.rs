@@ -8,11 +8,24 @@ pub struct NetHttp;
 
 impl Http for NetHttp {
     fn get(&self, request: &Request<'_>) -> Result<String, Error> {
-        send(
-            request,
-            |pace| limiter(pace).wait_for_slot(),
-            http::get_text_with_limit,
-        )
+        self.send(request)
+    }
+
+    fn send(&self, request: &Request<'_>) -> Result<String, Error> {
+        match request.body {
+            None => send(
+                request,
+                |pace| limiter(pace).wait_for_slot(),
+                http::get_text_with_limit,
+            ),
+            Some(body) => send(
+                request,
+                |pace| limiter(pace).wait_for_slot(),
+                |_, _, retry, limit| {
+                    http::post_json_with_limit(request.url, body, request.headers, retry, limit)
+                },
+            ),
+        }
     }
 }
 

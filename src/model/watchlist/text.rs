@@ -331,6 +331,12 @@ fn instrument_from(token: &str) -> Result<WatchlistInstrument, String> {
             Ok(item(source, &symbol, &symbol, &symbol))
         }
         DataSource::Alpaca => stock(&rest),
+        DataSource::Hyperliquid => {
+            let instrument = InstrumentId::new(source, rest.as_str());
+            let symbol = instrument.canonical_symbol();
+            let label = instrument.short_name(&source.base_asset(&symbol));
+            Ok(item(source, &symbol, &label, &symbol))
+        }
         DataSource::CoinGecko => {
             let id = rest.to_lowercase();
             let name = id

@@ -20,6 +20,7 @@ use std::time::Duration;
 pub struct Sent {
     pub url: String,
     pub headers: Vec<(String, String)>,
+    pub body: Option<String>,
     pub retry: Retry,
     pub max_body_bytes: Option<u64>,
     pub pace: Option<Pace>,
@@ -73,6 +74,10 @@ impl FakeHttp {
 
 impl Http for FakeHttp {
     fn get(&self, request: &Request<'_>) -> Result<String, Error> {
+        self.send(request)
+    }
+
+    fn send(&self, request: &Request<'_>) -> Result<String, Error> {
         lock(&self.sent).push(Sent {
             url: request.url.to_owned(),
             headers: request
@@ -80,6 +85,7 @@ impl Http for FakeHttp {
                 .iter()
                 .map(|(name, value)| ((*name).to_owned(), (*value).to_owned()))
                 .collect(),
+            body: request.body.map(str::to_owned),
             retry: request.retry,
             max_body_bytes: request.max_body_bytes,
             pace: request.pace,

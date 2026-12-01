@@ -163,6 +163,7 @@ mod tests {
         assert_eq!(
             rig.http.sent(),
             [Sent {
+                body: None,
                 url: "https://api.kraken.com/0/public/Ticker?pair=BTC/USD,ETH/USD".to_owned(),
                 headers: Vec::new(),
                 retry: Retry::Never,

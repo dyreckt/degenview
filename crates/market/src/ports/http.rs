@@ -1,4 +1,4 @@
-//! How a venue asks the network: one GET, and what to do when it fails.
+//! How a venue asks the network: a request, and what to do when it fails.
 
 use crate::error::{ProviderError, Statuses};
 use degenview_market_core::Listing;
@@ -46,12 +46,14 @@ pub enum Pace {
     Kraken,
 }
 
-/// A GET and the terms it is made on. Its `Debug` names the headers and leaves their values out:
-/// they carry the user's keys.
+/// A request and the terms it is made on. Its `Debug` names the headers and leaves their values and
+/// body out: they may carry the user's keys.
 #[derive(Clone, Copy)]
 pub struct Request<'a> {
     pub url: &'a str,
     pub headers: &'a [(&'a str, &'a str)],
+    /// A JSON body makes this a POST; `None` is a GET.
+    pub body: Option<&'a str>,
     pub retry: Retry,
     /// The most the body may hold; `None` is the transport's usual limit.
     pub max_body_bytes: Option<u64>,
@@ -88,10 +90,19 @@ impl<'a> Request<'a> {
         Self {
             url,
             headers: &[],
+            body: None,
             retry: Retry::Transient,
             max_body_bytes: None,
             pace: None,
             statuses: &[],
+        }
+    }
+
+    /// A POST of a JSON body, retried under the same rules as a read-only GET.
+    pub fn post_json(url: &'a str, body: &'a str) -> Self {
+        Self {
+            body: Some(body),
+            ..Self::get(url).headers(&[("Content-Type", "application/json")])
         }
     }
 
@@ -126,8 +137,14 @@ impl<'a> Request<'a> {
 }
 
 pub trait Http: Send + Sync {
-    /// The body of a successful answer.
+    /// The body of a successful GET. Implementations that support POST also override `send`.
     fn get(&self, request: &Request<'_>) -> Result<String, Error>;
+
+    /// The body of a successful request. Existing GET-only ports keep working through this default;
+    /// a caller that uses `post_json` needs an implementation that sends its body.
+    fn send(&self, request: &Request<'_>) -> Result<String, Error> {
+        self.get(request)
+    }
 }
 
 impl dyn Http + '_ {
@@ -138,7 +155,7 @@ impl dyn Http + '_ {
         venue: impl Into<Listing>,
         request: &Request<'_>,
     ) -> Result<String, ProviderError> {
-        self.get(request)
+        self.send(request)
             .map_err(|error| ProviderError::http_with(venue, request.statuses, error))
     }
 }
