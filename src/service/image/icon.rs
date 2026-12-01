@@ -190,7 +190,8 @@ fn base_symbol(source: DataSource, symbol: &str) -> String {
         | DataSource::Bybit
         | DataSource::Hyperliquid
         | DataSource::Gate
-        | DataSource::Mexc => source.base_asset(symbol).to_lowercase(),
+        | DataSource::Mexc
+        | DataSource::Bitvavo => source.base_asset(symbol).to_lowercase(),
         _ => symbol.to_lowercase(),
     }
 }

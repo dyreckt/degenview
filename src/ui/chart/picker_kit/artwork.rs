@@ -32,6 +32,7 @@ fn supports_ticker_icon_lookup(source: DataSource) -> bool {
             | DataSource::Hyperliquid
             | DataSource::Gate
             | DataSource::Mexc
+            | DataSource::Bitvavo
             | DataSource::CoinGecko
             | DataSource::DexScreener
             | DataSource::Alpaca
@@ -81,6 +82,7 @@ pub(crate) fn result_icon(ui: &Ui, rect: Rect, result: &SearchResult) {
         | DataSource::Bybit
         | DataSource::Gate
         | DataSource::Mexc
+        | DataSource::Bitvavo
         | DataSource::CoinGecko => {
             ticker_icon(ui, rect, &base, DataSource::Binance, &format!("{base}USDT"));
         }

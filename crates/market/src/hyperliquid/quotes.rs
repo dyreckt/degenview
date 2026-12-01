@@ -100,6 +100,7 @@ pub(super) fn parse_context(id: &str, value: &Value) -> Result<SourceQuote, Prov
         volume_24h: Some(number("dayNtlVlm")?),
         volume_kind: Some(VolumeKind::QuoteCurrency),
         timestamp_ms: None,
+        extended: None,
     })
 }
 

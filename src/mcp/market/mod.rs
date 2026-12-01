@@ -89,6 +89,7 @@ pub fn source_id(source: DataSource) -> &'static str {
         DataSource::Hyperliquid => "hyperliquid",
         DataSource::Gate => "gateio",
         DataSource::Mexc => "mexc",
+        DataSource::Bitvavo => "bitvavo",
         DataSource::CoinGecko => "coingecko",
         DataSource::DexScreener => "dexscreener",
         DataSource::Alpaca => "alpaca",
@@ -487,6 +488,7 @@ mod tests {
             timestamp_ms: Some(1_760_918_400_000),
             freshness: Freshness::MarketClosed,
             note: None,
+            extended: None,
         };
         let info = quote_info(&id, Some(&quote));
         assert_eq!(info.status, "market_closed");

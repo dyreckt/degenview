@@ -46,7 +46,9 @@ fn parse_tick(text: &str) -> Option<StreamTick> {
 
 impl QuoteStream for Hyperliquid {
     fn open(&self, products: &[VenueSymbol]) -> (Session, TickParser) {
-        (session(products), parse_tick)
+        (session(products), |text| {
+            parse_tick(text).into_iter().collect()
+        })
     }
 }
 
@@ -71,5 +73,14 @@ mod tests {
         assert_eq!(tick.quote.previous_day_price, Some(30.0));
         assert_eq!(tick.quote.volume_kind, Some(VolumeKind::QuoteCurrency));
         assert!(parse_tick(r#"{"channel":"subscriptionResponse","data":{}}"#).is_none());
+        let (_, parse) =
+            Hyperliquid::new(&crate::ports::fakes::Rig::new().context()).open(&products);
+        assert_eq!(
+            parse(
+                r#"{"channel":"activeAssetCtx","data":{"coin":"HYPE","ctx":{"markPx":"31.25","prevDayPx":"30.0","dayNtlVlm":"123456.7"}}}"#
+            ),
+            vec![tick]
+        );
+        assert!(parse(r#"{"channel":"subscriptionResponse","data":{}}"#).is_empty());
     }
 }
